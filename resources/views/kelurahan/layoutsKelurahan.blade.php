@@ -6,6 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title')</title>
     <link rel="stylesheet" href="{{ asset('css/layouts.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     @stack('styles')
 </head>
 
@@ -45,7 +46,7 @@
                             <li><a href="{{ route('halamanRW') }}">RW</a></li>
 
                             <li><a href="{{ route('kelolaRTRW') }}">Kelola RT/RW</a></li>
-                            <li><a href="">Riwayat RT/RW</a></li>
+                            <li><a href="{{ route('riwayatRTRW') }}">Riwayat RT/RW</a></li>
                         </ul>
                     </li>
 

@@ -1,81 +1,53 @@
 @extends('kelurahan.layoutsKelurahan')
 
-@section('title')
-Kelola RT/RW
+@section('content')
+<div class="container-rtrw">
+    <h1>Kelola RT/RW</h1>
+    <p>Pilih salah satu nomor RT atau RW untuk menetapkan ketua.</p>
+
+    {{-- == == == BAGIAN RT == == == --}}
+    <div class="judul">
+        <h1>RT</h1>
+    </div>
+
+    <div class="grid">
+        @for ($i = 1; $i <= 37; $i++)
+            <div class="rtrw-card nomor-rt {{ isset($dataRT[$i]['nama']) ? 'aktif' : '' }}"
+                data-nomor="{{ $i }}"
+                data-tipe="rt"
+                data-nama="{{ $dataRT[$i]['nama'] ?? '' }}">
+                <h3>RT {{ $i }}</h3>
+                <p>{{ $dataRT[$i]['nama'] ?? 'Belum ditetapkan' }}</p>
+            </div>
+        @endfor
+    </div>
+
+    {{-- == == == BAGIAN RW == == == --}}
+    <div class="judul">
+        <h1>RW</h1>
+    </div>
+
+    <div class="grid">
+        @for ($i = 1; $i <= 10; $i++)
+            <div class="rtrw-card nomor-rw {{ isset($dataRW[$i]['nama']) ? 'aktif' : '' }}"
+                data-nomor="{{ $i }}"
+                data-tipe="rw"
+                data-nama="{{ $dataRW[$i]['nama'] ?? '' }}">
+                <h3>RW {{ $i }}</h3>
+                <p>{{ $dataRW[$i]['nama'] ?? 'Belum ditetapkan' }}</p>
+            </div>
+        @endfor
+    </div>
+
+</div>
 @endsection
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/kelurahan/daftarWarga.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/kelurahan/modalrtrw.css') }}">
+<link rel="stylesheet" href="{{ asset('css/kelurahan/kelolaRTRW.css') }}">
 @endpush
-
-@push('scripts')
-    <script>
-        const DETAIL_WARGA_ROUTE = "{{ route('detailWarga', ':uid') }}";
-        const SIMPAN_RT_RW_ROUTE = "{{ route('simpanRTRW') }}";
-    </script>
-    <script src="{{ asset('js/kelurahan/kelolartrw.js') }}"></script>
-    <script src="{{ asset('js/kelurahan/pencarian.js') }}"></script>
-@endpush
-
-
-@section('content')
-
-    <div class="judul">
-        <h1>Kelola RT/RW</h1>
-    </div>
-
-    <div class="pencarian">
-        <input 
-            type="text" 
-            id="inputCari" 
-            placeholder="Cari warga berdasarkan nama..." 
-            data-url="{{ route('cariWarga') }}"
-            class="input-cari"
-        >
-
-        <div id="loader" class="loader" style="display: none;"></div>
-    </div>
-
-
-<div class="tabel-warga">
-    <table id="tabelWarga">
-        <thead>
-            <tr>
-                <th>NIK</th>
-                <th>Nama</th>
-                <th>Email</th>
-                <th>RT</th>
-                <th>RW</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
-        <tbody id="dataWarga">
-            @forelse($warga as $user)
-                <tr>
-                    <td>{{ $user['nik'] ?? '-' }}</td>
-                    <td>{{ $user['nama'] ?? '-' }}</td>
-                    <td>{{ $user['email'] ?? '-' }}</td>
-                    <td>{{ $user['rt'] ?? '-' }}</td>
-                    <td>{{ $user['rw'] ?? '-' }}</td>
-                    <td class="aksi">
-                        <a href="{{ route('detailWarga', $user['uid']) }}">Detail</a>
-
-                        <button class="btn-rtrw" data-uid="{{ $user['uid'] }}" data-nama="{{ $user['nama'] }}">
-                            Jadikan Sebagai RT/RW
-                        </button>
-
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="6" style="text-align:center;">Tidak ada data warga</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
-</div>
 
 @include('kelurahan.partials.modalRTRW')
 
-@endsection
+@push('scripts')
+<script src="{{ asset('js/kelurahan/kelolartrw.js') }}"></script>
+@endpush

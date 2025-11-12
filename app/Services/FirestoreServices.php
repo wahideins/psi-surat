@@ -3,15 +3,145 @@
 namespace App\Services;
 
 use Google\Cloud\Firestore\FirestoreClient;
+use Google\Cloud\Core\Exception\GoogleException;
 
 class FirestoreServices
 {
-    protected $firestore;
+    protected FirestoreClient $firestore;
 
     public function __construct(FirestoreClient $firestore)
     {
         $this->firestore = $firestore;
     }
+
+    /**
+     * Ambil referensi ke koleksi tertentu
+     */
+    public function collection(string $name)
+    {
+        return $this->firestore->collection($name);
+    }
+
+    /**
+     * Ambil semua data dari koleksi
+     */
+    public function getCollectionData(string $collection): array
+    {
+        $documents = $this->firestore->collection($collection)->documents();
+
+        $data = [];
+        foreach ($documents as $document) {
+            if ($document->exists()) {
+                $item = $document->data();
+                $item['id'] = $document->id(); // simpan id dokumen juga
+                $data[] = $item;
+            }
+        }
+
+        return $data;
+    }
+
+    /**
+     * Tambah atau update dokumen berdasarkan UID
+     */
+        public function addOrUpdateDocument(string $collection, string $uid, array $data): bool
+        {
+            try {
+                $this->firestore
+                    ->collection($collection)
+                    ->document($uid)
+                    ->set($data, ['merge' => true]); // ✅ merge data agar field lama tetap ada
+                return true;
+            } catch (GoogleException $e) {
+                \Log::error('Firestore addOrUpdateDocument error: ' . $e->getMessage());
+                return false;
+            }
+        }
+
+
+    /**
+     * Tambah dokumen baru dengan ID otomatis
+     */
+    public function addDocumentAutoId(string $collection, array $data): ?string
+    {
+        try {
+            $ref = $this->firestore->collection($collection)->add($data);
+            return $ref->id();
+        } catch (GoogleException $e) {
+            \Log::error('Firestore addDocumentAutoId error: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Ambil satu dokumen berdasarkan ID
+     */
+    public function getDocument(string $collection, string $id): ?array
+    {
+        $snapshot = $this->firestore->collection($collection)->document($id)->snapshot();
+
+        if ($snapshot->exists()) {
+            $data = $snapshot->data();
+            $data['id'] = $snapshot->id();
+            return $data;
+        }
+
+        return null;
+    }
+
+    /**
+     * Hapus dokumen berdasarkan ID
+     */
+    public function deleteDocument(string $collection, string $id): bool
+    {
+        try {
+            $this->firestore->collection($collection)->document($id)->delete();
+            return true;
+        } catch (GoogleException $e) {
+            \Log::error('Firestore deleteDocument error: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+/**
+ * Kosongkan semua nilai field dalam dokumen tanpa menghapus field tertentu
+ */
+public function clearDocumentValues(string $collection, string $documentId, array $excludeFields = []): bool
+{
+    try {
+        $document = $this->firestore->collection($collection)->document($documentId)->snapshot();
+
+        if (!$document->exists()) {
+            return false;
+        }
+
+        $data = $document->data();
+
+        // Kosongkan semua field kecuali yang dikecualikan
+        $cleared = [];
+        foreach ($data as $key => $value) {
+            if (in_array($key, $excludeFields, true)) {
+                $cleared[$key] = $value; // biarkan tetap
+            } else {
+                $cleared[$key] = null;   // kosongkan nilainya
+            }
+        }
+
+        // Simpan perubahan
+        $this->firestore
+            ->collection($collection)
+            ->document($documentId)
+            ->set($cleared, ['merge' => true]);
+
+        return true;
+    } catch (GoogleException $e) {
+        \Log::error('Firestore clearDocumentValues error: ' . $e->getMessage());
+        return false;
+    }
+}
+
+
+    
 
     public function addUser(array $data)
     {
@@ -145,28 +275,5 @@ class FirestoreServices
         return $this->firestore->collection('riwayatRTRW')->document($id)->set($data);
     }
 
-
-    public function collection($name)
-    {
-        return $this->firestore->collection($name);
-    }
-
-    public function getCollectionData($collection)
-    {
-        $documents = $this->firestore
-            ->collection($collection)
-            ->documents();
-    
-        $data = [];
-        foreach ($documents as $document) {
-            if ($document->exists()) {
-                $item = $document->data();
-                $item['id'] = $document->id(); // simpan id dokumen juga
-                $data[] = $item;
-            }
-        }
-
-        return $data;
-    }
 
 }
