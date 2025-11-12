@@ -19,7 +19,6 @@ Daftar Warga
         <table>
             <thead>
                 <tr>
-                    <th>NIK</th>
                     <th>Nama</th>
                     <th>Email</th>
                     <th>RT</th>
@@ -30,12 +29,11 @@ Daftar Warga
             <tbody>
                 @forelse($warga as $user)
                     <tr>
-                        <td>{{ $user['nik'] ?? '-' }}</td>
                         <td>{{ $user['nama'] ?? '-' }}</td>
                         <td>{{ $user['email'] ?? '-' }}</td>
                         <td>{{ $user['rt'] ?? '-' }}</td>
                         <td>{{ $user['rw'] ?? '-' }}</td>
-                        <td><a href="{{route('detailWarga', $user['uid'])}}">Detail</a></td>
+                        <td><a href="{{route('detailWarga', $user['uid'] ?? '-')}}">Detail</a></td>
                     </tr>
                 @empty
                     <tr>

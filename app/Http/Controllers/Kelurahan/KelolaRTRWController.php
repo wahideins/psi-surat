@@ -5,165 +5,213 @@ namespace App\Http\Controllers\Kelurahan;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Services\FirestoreServices;
-use Kreait\Firebase\Auth as FirebaseAuth;
-use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Log;
 
 class KelolaRTRWController extends Controller
 {
-    protected $auth;
     protected $firestore;
 
-    public function __construct(FirebaseAuth $auth, FirestoreServices $firestore)
+    public function __construct(FirestoreServices $firestore)
     {
-        $this->auth = $auth;
         $this->firestore = $firestore;
     }
 
+    /**
+     * Tampilkan halaman utama kelola RT/RW
+     */
     public function index()
     {
-        // Ambil semua user dari Firestore
-        $warga = $this->firestore->getAllUsers();
+        // Ambil data RT dan RW dari Firestore
+        $dataRT = [];
+        $dataRW = [];
 
-        // Kirim ke view Blade
-        return view('kelurahan.kelolaRTRW', compact('warga'));
-    }
+        try {
+            $rtDocs = $this->firestore->getCollectionData('rt');
+            $rwDocs = $this->firestore->getCollectionData('rw');
 
-    public function cariWarga(Request $request)
-    {
-        $nama = $request->input('nama');
-        $warga = $this->firestore->getAllUsers();
+            foreach ($rtDocs as $rt) {
+                $nomor = $rt['nomor_rt'] ?? null;
+                if ($nomor) {
+                    $dataRT[$nomor] = $rt;
+                }
+            }
 
-        // filter berdasarkan nama (jika ada input)
-        if ($nama) {
-            $warga = array_filter($warga, function ($user) use ($nama) {
-                return isset($user['nama']) && stripos($user['nama'], $nama) !== false;
-            });
+            foreach ($rwDocs as $rw) {
+                $nomor = $rw['nomor_rw'] ?? null;
+                if ($nomor) {
+                    $dataRW[$nomor] = $rw;
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::error('Gagal memuat data RT/RW: ' . $e->getMessage());
         }
 
-        $warga = array_values($warga);
-
-        return response()->json($warga);
+        return view('kelurahan.kelolaRTRW', compact('dataRT', 'dataRW'));
     }
 
-public function simpanRTRW(Request $request)
+    /**
+     * Cari warga berdasarkan nama
+     */
+    public function cariWarga(Request $request)
+    {
+        $nama = trim($request->input('nama', ''));
+
+        if (strlen($nama) < 2) {
+            return response()->json([]);
+        }
+
+        $warga = $this->firestore->getCollectionData('users');
+
+        $hasil = array_filter($warga, function ($item) use ($nama) {
+            return isset($item['nama']) && stripos($item['nama'], $nama) !== false;
+        });
+
+        return response()->json(array_values($hasil));
+    }
+
+    /**
+     * Simpan atau update data RT/RW
+     */
+    public function simpanRTRW(Request $request)
+    {
+        $data = $request->validate([
+            'uid' => 'required|string',
+            'nama' => 'required|string',
+            'tipe' => 'required|in:rt,rw',
+            'nomor' => 'required|numeric',
+            'periode_mulai' => 'required|date',
+            'periode_akhir' => 'required|date',
+        ]);
+
+        try {
+            $tipe = $data['tipe']; // 'rt' atau 'rw'
+            $nomor = (int) $data['nomor'];
+            $uidBaru = $data['uid'];
+            $collection = $tipe;
+            $fieldNomor = $tipe === 'rt' ? 'nomor_rt' : 'nomor_rw';
+            $docId = str_pad($nomor, 2, '0', STR_PAD_LEFT);
+
+            // Ambil semua data RT & RW aktif
+            $rtAktif = $this->firestore->getCollectionData('rt');
+            $rwAktif = $this->firestore->getCollectionData('rw');
+
+            // ====== CEK JABATAN GANDA (tidak boleh rangkap RT/RW aktif) ======
+            foreach (array_merge($rtAktif, $rwAktif) as $jabatan) {
+                if (
+                    isset($jabatan['uid']) &&
+                    $jabatan['uid'] === $uidBaru &&
+                    now()->between($jabatan['periode_mulai'], $jabatan['periode_akhir'])
+                ) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Warga ini sudah menjabat sebagai RT/RW aktif di periode ini.'
+                    ], 422);
+                }
+            }
+
+            // ====== CEK SIAPA YANG MENJABAT NOMOR INI ======
+            $dokumen = $this->firestore->getDocument($collection, $docId);
+            $uidLama = $dokumen['uid'] ?? null;
+
+            // ====== JIKA ADA PENGGANTI, SIMPAN KE RIWAYAT ======
+            if ($uidLama && $uidLama !== $uidBaru) {
+                $riwayatPayload = [
+                    'uid' => $uidLama,
+                    'nama' => $dokumen['nama'] ?? '',
+                    'tipe' => $tipe,
+                    $fieldNomor => $nomor,
+                    'periode_mulai' => $dokumen['periode_mulai'] ?? null,
+                    'periode_akhir' => now()->toDateString(),
+                    'digantikan_oleh' => $uidBaru,
+                    'created_at' => now()->toDateTimeString(),
+                ];
+                $this->firestore->addDocumentAutoId('riwayat_rtrw', $riwayatPayload);
+
+                // ubah role lama jadi warga
+                $this->firestore->addOrUpdateDocument('users', $uidLama, [
+                    'role' => 'warga'
+                ]);
+            }
+
+            // ====== UPDATE DATA DOKUMEN FIX NOMOR ======
+            $payload = [
+                'uid' => $uidBaru,
+                'nama' => $data['nama'],
+                $fieldNomor => $nomor,
+                'periode_mulai' => $data['periode_mulai'],
+                'periode_akhir' => $data['periode_akhir'],
+                'updated_at' => now()->toDateTimeString(),
+            ];
+            $this->firestore->addOrUpdateDocument($collection, $docId, $payload);
+
+            // ====== UPDATE ROLE USER BARU ======
+            $this->firestore->addOrUpdateDocument('users', $uidBaru, [
+                'role' => $tipe
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => "Ketua {$tipe} {$nomor} berhasil diperbarui."
+            ]);
+
+        } catch (\Throwable $e) {
+            Log::error('Error simpanRTRW: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+public function clearRTRW(Request $request)
 {
     $data = $request->validate([
-        'uid' => 'required',
-        'nama' => 'required|string',
-        'is_rt' => 'boolean',
-        'is_rw' => 'boolean',
-        'nomor_rt' => 'nullable|numeric',
-        'nomor_rw' => 'nullable|numeric',
-        'periode_mulai' => 'required|date',
-        'periode_akhir' => 'required|date',
-        'force' => 'boolean'
+        'tipe' => 'required|in:rt,rw',
+        'nomor' => 'required|numeric',
     ]);
 
     try {
-        $messages = [];
+        $tipe = $data['tipe']; // rt atau rw
+        $nomor = (int) $data['nomor'];
+        $collection = $tipe;
+        $docId = str_pad($nomor, 2, '0', STR_PAD_LEFT);
 
-        // === RT ===
-        if ($data['is_rt'] && $data['nomor_rt']) {
-            $cekRT = $this->firestore->cekRTRWExist('rt', $data['nomor_rt'], $data['periode_mulai'], $data['periode_akhir']);
-
-            if ($cekRT['exists'] && empty($data['force'])) {
-                return response()->json([
-                    'confirm' => true,
-                    'type' => 'rt',
-                    'message' => 'Sudah ada RT untuk periode ini. Lanjutkan mengganti?',
-                    'doc_id' => $cekRT['doc_id']
-                ]);
-            }
-
-            if ($cekRT['exists'] && !empty($data['force'])) {
-                // simpan ke riwayat dengan masa_berakhir lebih awal
-                $riwayat = $cekRT['data'];
-                $riwayat['masa_berakhir'] = now()->toDateString();
-                $riwayat['digantikan_oleh'] = $data['nama'];
-                $this->firestore->tambahRiwayatRTRW($riwayat);
-
-                // hapus data lama
-                $this->firestore->hapusRTRW('rt', $cekRT['doc_id']);
-            }
-
-            // simpan baru
-            $this->firestore->simpanRt([
-                'uid' => $data['uid'],
-                'nama' => $data['nama'],
-                'nomor_rt' => $data['nomor_rt'],
-                'periode_mulai' => $data['periode_mulai'],
-                'periode_akhir' => $data['periode_akhir'],
-                'created_at' => now()->toDateTimeString(),
-            ]);
-
-            // catat ke riwayat juga
-            $this->firestore->tambahRiwayatRTRW([
-                'tipe' => 'rt',
-                'uid' => $data['uid'],
-                'nama' => $data['nama'],
-                'nomor' => $data['nomor_rt'],
-                'periode_mulai' => $data['periode_mulai'],
-                'periode_akhir' => $data['periode_akhir'],
-                'masa_berakhir' => null,
-                'created_at' => now()->toDateTimeString()
-            ]);
-
-            $messages[] = 'Data RT berhasil disimpan.';
+        // Ambil dokumen
+        $dokumen = $this->firestore->getDocument($collection, $docId);
+        if (!$dokumen) {
+            return response()->json([
+                'success' => false,
+                'message' => "Dokumen {$tipe} {$nomor} tidak ditemukan."
+            ], 404);
         }
 
-        // === RW ===
-        if ($data['is_rw'] && $data['nomor_rw']) {
-            $cekRW = $this->firestore->cekRTRWExist('rw', $data['nomor_rw'], $data['periode_mulai'], $data['periode_akhir']);
+        $uidLama = $dokumen['uid'] ?? null;
 
-            if ($cekRW['exists'] && empty($data['force'])) {
-                return response()->json([
-                    'confirm' => true,
-                    'type' => 'rw',
-                    'message' => 'Sudah ada RW untuk periode ini. Lanjutkan mengganti?',
-                    'doc_id' => $cekRW['doc_id']
-                ]);
-            }
-
-            if ($cekRW['exists'] && !empty($data['force'])) {
-                $riwayat = $cekRW['data'];
-                $riwayat['masa_berakhir'] = now()->toDateString();
-                $riwayat['digantikan_oleh'] = $data['nama'];
-                $this->firestore->tambahRiwayatRTRW($riwayat);
-
-                $this->firestore->hapusRTRW('rw', $cekRW['doc_id']);
-            }
-
-            $this->firestore->simpanRw([
-                'uid' => $data['uid'],
-                'nama' => $data['nama'],
-                'nomor_rw' => $data['nomor_rw'],
-                'periode_mulai' => $data['periode_mulai'],
-                'periode_akhir' => $data['periode_akhir'],
-                'created_at' => now()->toDateTimeString(),
+        // Jika ada ketua lama, ubah rolenya jadi warga
+        if ($uidLama) {
+            $this->firestore->addOrUpdateDocument('users', $uidLama, [
+                'role' => 'warga',
+                'updated_at' => now()->toDateTimeString(),
             ]);
-
-            $this->firestore->tambahRiwayatRTRW([
-                'tipe' => 'rw',
-                'uid' => $data['uid'],
-                'nama' => $data['nama'],
-                'nomor' => $data['nomor_rw'],
-                'periode_mulai' => $data['periode_mulai'],
-                'periode_akhir' => $data['periode_akhir'],
-                'masa_berakhir' => null,
-                'created_at' => now()->toDateTimeString()
-            ]);
-
-            $messages[] = 'Data RW berhasil disimpan.';
         }
 
-        return response()->json(['success' => true, 'message' => implode(' ', $messages)]);
+        // Tentukan field nomor yang tidak boleh dihapus
+        $excludeField = $tipe === 'rt' ? ['nomor_rt'] : ['nomor_rw'];
 
+        // Kosongkan dokumen, kecuali nomor_rt atau nomor_rw
+        $this->firestore->clearDocumentValues($collection, $docId, $excludeField);
+
+        return response()->json([
+            'success' => true,
+            'message' => "Data ketua {$tipe} {$nomor} berhasil dikosongkan, field nomor tetap dipertahankan."
+        ]);
     } catch (\Throwable $e) {
-        return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        Log::error('Error clearRTRW: ' . $e->getMessage());
+        return response()->json([
+            'success' => false,
+            'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+        ], 500);
     }
 }
-
-
-
 
 }

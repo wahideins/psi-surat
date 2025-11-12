@@ -11,8 +11,7 @@
 }
 
 .dokumen img {
-    width: 640px;
-    height: 480px;
+    max-width: 128px;
     object-fit: contain;
 }
 
@@ -46,6 +45,7 @@
   align-items: start;
   justify-content: start;
 }
+
 
 .item-warga:nth-child(1) {
   width: 100%;

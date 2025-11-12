@@ -24,7 +24,9 @@ class KependudukanController extends Controller
     public function getWarga()
     {
         // Ambil semua user dari Firestore
-        $warga = $this->firestore->getAllUsers();
+        $warga = $this->firestore->getCollectionData('users');
+
+        // dd($warga);
 
         // Kirim ke view Blade
         return view('kelurahan.daftarWarga', compact('warga'));
@@ -53,72 +55,36 @@ class KependudukanController extends Controller
 
     public function halamanRT()
     {
-        $tanggalSekarang = Carbon::now();
-        $dataRT = $this->firestore->getCollectionData('rt');
+        $rtAktif = $this->firestore->getCollectionData('rt');
 
-        // Filter berdasarkan periode aktif
-        $rtAktif = collect($dataRT)
-            ->filter(function ($item) use ($tanggalSekarang) {
-                if (isset($item['periode_mulai']) && isset($item['periode_akhir'])) {
-                    try {
-                        $mulai = Carbon::parse($item['periode_mulai']);
-                        $akhir = Carbon::parse($item['periode_akhir']);
-
-                        return $tanggalSekarang->between($mulai, $akhir);
-                    } catch (\Exception $e) {
-                        \Log::error('Format tanggal tidak valid: ' . json_encode($item));
-                        return false;
-                    }
-                }
-                return false;
-            })
-            // ✅ Urutkan berdasarkan nomor_rt
-            ->sortBy(function ($item) {
-                // Pastikan bisa diurutkan secara numerik (bukan string)
-                return (int) ($item['nomor_rt'] ?? 0);
-            })
-            ->values()
-            ->all();
-
+        $rtAktif = collect($rtAktif)
+                    ->sortBy(function ($item) {
+                        // Pastikan bisa diurutkan secara numerik (bukan string)
+                        return (int) ($item['nomor_rt'] ?? 0);
+                    })
+                    ->values()
+                    ->all();
+        // dd($rtAktif);
         return view('kelurahan.rt', [
-            'rtAktif' => $rtAktif,
-            'tanggal' => $tanggalSekarang->toDateString(),
+            'rtAktif' => $rtAktif
         ]);
     }
 
 
     public function halamanRW()
     {
-        $tanggalSekarang = Carbon::now();
-        $dataRT = $this->firestore->getCollectionData('rw');
+        $rwAktif = $this->firestore->getCollectionData('rw');
 
-        // Filter berdasarkan periode aktif
-        $rtAktif = collect($dataRT)
-            ->filter(function ($item) use ($tanggalSekarang) {
-                if (isset($item['periode_mulai']) && isset($item['periode_akhir'])) {
-                    try {
-                        $mulai = Carbon::parse($item['periode_mulai']);
-                        $akhir = Carbon::parse($item['periode_akhir']);
-
-                        return $tanggalSekarang->between($mulai, $akhir);
-                    } catch (\Exception $e) {
-                        \Log::error('Format tanggal tidak valid: ' . json_encode($item));
-                        return false;
-                    }
-                }
-                return false;
-            })
-            // ✅ Urutkan berdasarkan nomor_rt
-            ->sortBy(function ($item) {
-                // Pastikan bisa diurutkan secara numerik (bukan string)
-                return (int) ($item['nomor_rw'] ?? 0);
-            })
-            ->values()
-            ->all();
+        $rwAktif = collect($rwAktif)
+                    ->sortBy(function ($item) {
+                        // Pastikan bisa diurutkan secara numerik (bukan string)
+                        return (int) ($item['nomor_rw'] ?? 0);
+                    })
+                    ->values()
+                    ->all();
 
         return view('kelurahan.rw', [
-            'rtAktif' => $rtAktif,
-            'tanggal' => $tanggalSekarang->toDateString(),
+            'rwAktif' => $rwAktif
         ]);
     }
 

@@ -1,96 +1,169 @@
-document.addEventListener('DOMContentLoaded', function () {
-    const modal = document.getElementById('modalRTRW');
-    const closeModal = document.getElementById('closeModal');
+document.addEventListener('DOMContentLoaded', function() {
+    const modal = document.getElementById("modalRTRW");
+    const closeModal = document.getElementById("closeModal");
+    const displayNomor = document.getElementById("displayNomor");
+    const nomorInput = document.getElementById("nomor");
+    const tipeInput = document.getElementById("tipe");
+    const modalTitle = document.getElementById("modalTitle");
+    const namaInput = document.getElementById("nama");
     const form = document.getElementById('formRTRW');
+    const btnClear = document.getElementById('btnClear');
+    const resultList = document.getElementById('resultList'); // pastikan ada <ul id="resultList"></ul> di HTML
 
-    // Event delegation agar tombol dinamis tetap berfungsi
-    document.body.addEventListener('click', function (e) {
-        if (e.target.classList.contains('btn-rtrw')) {
-            const uid = e.target.dataset.uid;
-            const nama = e.target.dataset.nama;
+    document.querySelectorAll('.rtrw-card').forEach(card => {
+        card.addEventListener('click', () => {
+            const tipe = card.dataset.tipe;
+            const nomor = card.dataset.nomor;
+            const nama = card.dataset.nama || '';
 
-            document.getElementById('uid').value = uid;
-            document.getElementById('nama').value = nama;
+            tipeInput.value = tipe;
+            nomorInput.value = nomor;
+            namaInput.value = nama;
 
-            modal.style.display = 'block'; // ✅ Lebih aman
+            modal.style.display = 'block';
+        });
+    });
+
+    // ==== OPEN MODAL (RT/RW CARD) ====
+    document.querySelectorAll(".nomor-rt").forEach(card => {
+        card.addEventListener("click", () => {
+            const nomor = card.dataset.nomor;
+            modal.style.display = "flex";
+            displayNomor.textContent = "RT " + nomor;
+            nomorInput.value = nomor;
+            tipeInput.value = "rt";
+            modalTitle.textContent = "Tetapkan Ketua RT " + nomor;
+        });
+    });
+
+    document.querySelectorAll(".nomor-rw").forEach(card => {
+        card.addEventListener("click", () => {
+            const nomor = card.dataset.nomor;
+            modal.style.display = "flex";
+            displayNomor.textContent = "RW " + nomor;
+            nomorInput.value = nomor;
+            tipeInput.value = "rw";
+            modalTitle.textContent = "Tetapkan Ketua RW " + nomor;
+        });
+    });
+
+    // ==== CLOSE MODAL ====
+    closeModal.addEventListener("click", () => {
+        modal.style.display = "none";
+        resultList.style.display = "none";
+    });
+
+    // ==== AUTOCOMPLETE ====
+    let timeout = null;
+    namaInput.addEventListener('input', function() {
+        const query = this.value.trim();
+        clearTimeout(timeout);
+        if (query.length < 2) {
+            resultList.style.display = 'none';
+            return;
         }
+
+        timeout = setTimeout(() => {
+            fetch(`/kelurahan/cari-warga?nama=${encodeURIComponent(query)}`)
+                .then(res => res.json())
+                .then(data => {
+                    resultList.innerHTML = '';
+                    if (!Array.isArray(data) || data.length === 0) {
+                        resultList.style.display = 'none';
+                        return;
+                    }
+                    data.forEach(warga => {
+                        const li = document.createElement('li');
+                        li.textContent = warga.nama;
+                        li.dataset.uid = warga.uid || warga.id;
+                        li.addEventListener('click', () => {
+                            namaInput.value = warga.nama;
+                            document.getElementById('uid').value = li.dataset.uid;
+                            resultList.innerHTML = '';
+                            resultList.style.display = 'none';
+                        });
+                        resultList.appendChild(li);
+                    });
+                    resultList.style.display = 'block';
+                })
+                .catch(() => resultList.style.display = 'none');
+        }, 400);
     });
 
-    // Tutup modal
-    closeModal.addEventListener('click', () => {
-        modal.style.display = 'none'; // ✅
-    });
-
-    // Tampilkan nomor RT jika checkbox dicentang
-    document.getElementById('checkRT').addEventListener('change', e => {
-        document.getElementById('nomorRT').style.display = e.target.checked ? 'block' : 'none';
-    });
-
-    // Tampilkan nomor RW jika checkbox dicentang
-    document.getElementById('checkRW').addEventListener('change', e => {
-        document.getElementById('nomorRW').style.display = e.target.checked ? 'block' : 'none';
-    });
-
-    // Auto isi periode akhir (5 tahun setelah periode mulai)
-    document.getElementById('periodeMulai').addEventListener('change', function () {
-        const start = new Date(this.value);
-        if (!isNaN(start)) {
-            start.setFullYear(start.getFullYear() + 5);
-            document.getElementById('periodeAkhir').value = start.toISOString().split('T')[0];
-        }
-    });
-
-    // Submit form
-    form.addEventListener('submit', async function (e) {
+    // ==== SUBMIT (SIMPAN RTRW) ====
+    form.addEventListener('submit', async function(e) {
         e.preventDefault();
 
-        const data = {
-            uid: document.getElementById('uid').value,
-            nama: document.getElementById('nama').value,
-            is_rt: document.getElementById('checkRT').checked,
-            is_rw: document.getElementById('checkRW').checked,
-            nomor_rt: document.getElementById('nomorRT').value || null,
-            nomor_rw: document.getElementById('nomorRW').value || null,
-            periode_mulai: document.getElementById('periodeMulai').value,
-            periode_akhir: document.getElementById('periodeAkhir').value
-        };
+        const formData = new FormData(form);
+        const btnSubmit = form.querySelector('button[type="submit"]');
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = 'Menyimpan...';
 
         try {
-            const res = await fetch('/kelurahan/simpan-rtrw', {
+            const response = await fetch(`/kelurahan/simpan-rtrw`, {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': formData.get('_token') },
+                body: formData
+            });
+
+            const result = await response.json().catch(() => ({}));
+            if (result.success) {
+                alert(result.message);
+                modal.style.display = 'none';
+                location.reload();
+            } else {
+                alert(result.message || 'Gagal menyimpan data.');
+            }
+        } catch (err) {
+            alert('Kesalahan jaringan: ' + err.message);
+        } finally {
+            btnSubmit.disabled = false;
+            btnSubmit.textContent = 'Simpan';
+        }
+    });
+
+    // ==== CLEAR RTRW ====
+    btnClear.addEventListener('click', async function() {
+        const tipe = tipeInput.value;
+        const nomor = nomorInput.value;
+        const token = document.querySelector('input[name="_token"]').value;
+
+        if (!tipe || !nomor) {
+            alert('Tipe dan nomor harus diisi terlebih dahulu.');
+            return;
+        }
+
+        if (!confirm(`Apakah Anda yakin ingin mengosongkan data ketua ${tipe.toUpperCase()} ${nomor}?`)) {
+            return;
+        }
+
+        btnClear.disabled = true;
+        btnClear.textContent = 'Mengosongkan...';
+
+        try {
+            const response = await fetch(`/kelurahan/clear-rtrw`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                    'X-CSRF-TOKEN': token
                 },
-                body: JSON.stringify(data)
+                body: JSON.stringify({ tipe, nomor })
             });
 
-            const result = await res.json();
+            const result = await response.json().catch(() => ({}));
 
-            if (result.confirm) {
-                if (confirm(result.message)) {
-                    data.force = true;
-                    const res2 = await fetch('/kelurahan/simpan-rtrw', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                        },
-                        body: JSON.stringify(data)
-                    });
-                    const result2 = await res2.json();
-                    alert(result2.message || 'Data berhasil diperbarui.');
-                    modal.style.display = 'none'; // ✅ tutup modal
-                }
-            } else if (result.success) {
+            if (result.success) {
                 alert(result.message);
-                modal.style.display = 'none'; // ✅ tutup modal
+                modal.style.display = 'none';
+                location.reload();
             } else {
-                alert('Gagal menyimpan: ' + result.message);
+                alert(result.message || 'Gagal mengosongkan data.');
             }
         } catch (err) {
-            console.error(err);
-            alert('Terjadi kesalahan saat menyimpan data.');
+            alert('Kesalahan koneksi: ' + err.message);
+        } finally {
+            btnClear.disabled = false;
+            btnClear.textContent = 'Kosongkan';
         }
     });
 });

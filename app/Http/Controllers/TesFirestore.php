@@ -16,7 +16,7 @@ class TesFirestore extends Controller
     public function index()
     {
         // ambil koleksi misalnya 'users'
-        $users = $this->firestore->getCollection('users');
+        $users = $this->firestore->getCollectionData('users');
 
         // kirim ke blade
         return view('coba_firebase', compact('users'));

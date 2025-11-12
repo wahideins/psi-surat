@@ -17,8 +17,8 @@ body::-webkit-scrollbar {
     display: flex;
     gap: 0px;
     flex-wrap: wrap;
-    width: 100dvw;
-    height: 100dvh;
+    width: 100vw;
+    height: 100vh;
     max-height: 100vh;
     overflow: hidden;
 }
@@ -53,14 +53,19 @@ body::-webkit-scrollbar {
 .item:nth-child(2) {
     top: 68px;
     left: 218px;
-    padding: 16px;
+    margin-bottom: 8px;
     background-color: #FAF8F1;
     height: 100%;
     order: 2;
     flex-grow: 1;
     color: #287161;
     overflow-y: scroll;
-    height: 100dvh;
+    height: 100vh;
+    padding: 16px;
+}
+
+.item:nth-child(2)::-webkit-scrollbar{
+    display: none;
 }
 
 .nav-item {

@@ -1,7 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+
 use App\Http\Controllers\TesFirestore;
+
 use App\Http\Controllers\Akun\RegistrasiController;
 use App\Http\Controllers\Akun\MasukController;
 use App\Http\Controllers\Warga\BiodataController;
@@ -12,10 +14,18 @@ use App\Http\Controllers\Warga\RiwayatSuratController;
 use App\Http\Controllers\Kelurahan\DashboardKelurahan;
 use App\Http\Controllers\Kelurahan\KependudukanController;
 use App\Http\Controllers\Kelurahan\KelolaRTRWController;
+use App\Http\Controllers\Kelurahan\RiwayatRTRWController;
+
 
 Route::get('/', function () {
     return view('landing-pages');
 });
+
+Route::get('/coba_firebase', function () {
+    return view('coba_firebase');
+});
+
+Route::get('/coba-firebase',[TesFirestore::class,'index'])->name('tesFirestore');
 
 //WARGA
 Route::middleware(['web', 'verified', 'role:warga'])->group(function () {
@@ -50,6 +60,8 @@ Route::middleware(['web', 'verified', 'role:kelurahan'])->group(function () {
     
     Route::post('/kelurahan/simpan-rtrw', [KelolaRTRWController::class, 'simpanRTRW'])->name('simpanRTRW');
     Route::get('/kelurahan/simpan-rt-rw/cek', [KelolaRTRWController::class, 'cekRTRW']);
+    Route::post('/kelurahan/clear-rtrw', [KelolaRTRWController::class, 'clearRTRW'])->name('kelurahan.clearRTRW');
+    Route::get('kelurahan/riwayat-rtrw', [RiwayatRTRWController::class, 'index'])->name('riwayatRTRW');
 
 
 });
