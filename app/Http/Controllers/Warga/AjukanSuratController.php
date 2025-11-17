@@ -5,20 +5,24 @@ namespace App\Http\Controllers\Warga;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Services\FirestoreServices;
+use App\Services\SupabaseStorageService;
 use Kreait\Firebase\Auth as FirebaseAuth;
 use Illuminate\Support\Facades\Session;
-use Spatie\Browsershot\Browsershot;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Facades\Storage;
+use TCPDF;
 
 class AjukanSuratController extends Controller
 {
     protected $auth;
     protected $firestore;
+    protected $supabase;
 
-    public function __construct(FirebaseAuth $auth, FirestoreServices $firestore)
+    public function __construct(FirebaseAuth $auth, FirestoreServices $firestore, SupabaseStorageService $supabase)
     {
         $this->auth = $auth;
         $this->firestore = $firestore;
+        $this->supabase = $supabase;
     }
 
     public function tampilkanHalaman()
@@ -35,53 +39,6 @@ class AjukanSuratController extends Controller
         return view('warga.ajukanSurat', compact('biodata'));
     }
 
-    public function previewSurat(Request $request)
-    {
-        $validated = $request->validate([
-            'kategori' => 'required',
-            'keperluan' => 'string',
-        ]);
-
-        $session = Session::get('user');
-        $uid = $session->uid;
-        $biodata = $this->firestore->getUser($uid);
-
-        $data = [
-            'biodata' => $biodata,
-            'kategori' => $validated['kategori'],
-            'keperluan' => $validated['keperluan'],
-            'tanggal' => now()->translatedFormat('d F Y'),
-        ];
-
-        // Simpan data ke session agar bisa dicetak nanti
-        Session::put('preview_surat', $data);
-
-        return view('warga.previewSurat', $data);
-    }
-
-    public function cetakSurat()
-    {
-        $data = Session::get('preview_surat');
-
-        if (!$data) {
-            return redirect()->route('ajukanSurat')->withErrors('Tidak ada surat yang bisa dicetak.');
-        }
-
-        $html = View::make('warga.previewSurat', $data)->render();
-
-        $path = storage_path('app/public/surat_pengantar.pdf');
-
-        Browsershot::html($html)
-            ->setChromePath(env('CHROME_PATH', '/usr/bin/chromium-browser'))
-            ->format('A4')
-            ->margins(20, 10, 20, 10)
-            ->showBackground()
-            ->save($path);
-
-
-        return response()->download($path, 'surat_pengantar.pdf');
-    }
-
     public function submitForm(Request $request)
     {
         $validated = $request->validate([
@@ -91,20 +48,76 @@ class AjukanSuratController extends Controller
         $session = Session::get('user');
         $uid = $session->uid;
         $biodata = $this->firestore->getUser($uid);
-        $suratUID = $biodata['uid'].now()->toDateTimeString();
-        // Simpan ke Firestore
+        $namaRT = '';
+        $namaRW = '';
+
+        $suratUID = 'surat-'.now()->timestamp;
+
         $suratData = [
             'suratUID' => $suratUID,
-            'dataPemohon' => [$biodata],
+            'dataPemohon' => $biodata,
             'kategori' => $validated['kategori'],
-            'keperluan' => $request['keperluan'],
+            'keperluan' => $request->input('keperluan'),
             'pembuatId'=> $biodata['uid'],
             'status' => 'menunggu_persetujuan',
             'tanggalPengajuan' => now()->toDateTimeString(),
         ];
 
-        $this->firestore->addSurat($suratData);
+        $this->firestore->addOrUpdateDocument('surat', $suratData['suratUID'], $suratData);
 
-        return redirect()->route('ajukanSurat')->with('success', 'Surat Berhasil Dikirim');
+        $pdfUrl = $this->generateAndStorePdf($suratData);
+
+        return redirect()->route('ajukanSurat')
+            ->with('success', 'Surat berhasil dikirim')
+            ->with('pdf_url', $pdfUrl);
     }
+
+    public function generateAndStorePdf(array $suratData)
+    {
+        $biodata = $suratData['dataPemohon'] ?? null;
+
+        // Render HTML dari view
+        $html = View::make('warga/previewSurat', [
+            'data' => $suratData,
+            'biodata' => $biodata,
+            'kategori' => $suratData['kategori'] ?? '-',
+        ])->render();
+
+        // Buat file PDF sementara
+        $pdf = new TCPDF();
+        $pdf->SetCreator('Laravel');
+        $pdf->SetAuthor('Sistem Surat Online');
+        $pdf->SetTitle('Surat Keterangan');
+        $pdf->setPrintFooter(false);
+        $pdf->setPrintHeader(false);
+        $pdf->SetAutoPageBreak(false, 0);
+        $pdf->AddPage();
+        $pdf->writeHTML($html, true, false, true, false, '');
+
+        $fileName = 'surat_' . $suratData['suratUID'] . '.pdf';
+        $tempPath = storage_path('app/temp/' . $fileName);
+
+        if (!is_dir(dirname($tempPath))) {
+            mkdir(dirname($tempPath), 0777, true);
+        }
+
+        $pdf->Output($tempPath, 'F');
+
+        // Upload ke Supabase
+        $publicUrl = $this->supabase->upload($tempPath, 'surat/' . $fileName);
+
+        // Hapus file lokal setelah upload
+        @unlink($tempPath);
+
+        // Simpan URL ke Firestore
+        if ($publicUrl) {
+            $this->firestore->addOrUpdateDocument('surat', $suratData['suratUID'], [
+                'pdfUrl' => $publicUrl,
+            ]);
+        }
+
+        return $publicUrl;
+    }
+
+
 }

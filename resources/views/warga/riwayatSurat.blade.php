@@ -10,11 +10,31 @@
 </div>
 
 <div class="main">
-    @foreach($surat as $id => $item)
-        <h3>{{ $item['kategori'] ?? 'Tidak diketahui' }}</h1>
-        <p>{{ $item['tanggalPengajuan'] ?? '-' }}</p>
-        <p>Status: {{ $item['status'] ?? '-' }}</p>
-    @endforeach
-</div>
+    @if(!empty($surat) && count($surat) > 0)
+        @foreach($surat as $id => $item)
+            @php
+                $suratUID = $item['suratUID'] ?? null;
+                $kategori = $item['kategori'] ?? 'Tidak diketahui';
+                $tanggal = $item['tanggalPengajuan'] ?? '-';
+                $status = $item['status'] ?? '-';
+            @endphp
 
+            <div class="surat-item">
+                @if($suratUID)
+                    <h3>
+                        <a href="{{ route('warga.detailSurat', ['suratUID' => $suratUID]) }}">
+                            {{ $kategori }}
+                        </a>
+                    </h3>
+                @else
+                    <h3>{{ $kategori }}</h3>
+                @endif
+                <p>Tanggal: {{ $tanggal }}</p>
+                <p>Status: {{ $status }}</p>
+            </div>
+        @endforeach
+    @else
+        <p>Belum ada surat yang diajukan.</p>
+    @endif
+</div>
 @endsection

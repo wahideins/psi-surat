@@ -20,6 +20,9 @@ use App\Http\Controllers\Kelurahan\RiwayatRTRWController;
 Route::get('/', function () {
     return view('landing-pages');
 });
+Route::get('/preview', function () {
+    return view('warga.previewTest');
+});
 
 Route::get('/coba_firebase', function () {
     return view('coba_firebase');
@@ -41,6 +44,7 @@ Route::middleware(['web', 'verified', 'role:warga'])->group(function () {
     Route::post('/warga/ajukan-surat/submit', [AjukanSuratController::class, 'submitForm'])->name('warga.ajukanSurat.submit'); //SUBMIT SURAT
     Route::get('/warga/ajukan-surat/cetak', [AjukanSuratController::class, 'cetakSurat'])->name('cetakSurat'); //CETAK SURAT
     Route::get('/warga/riwayat-surat', [RiwayatSuratController::class, 'tampilkanHalaman'])->name('warga.riwayatSurat'); //RIWAYAT SURAT MENYURAT
+    Route::get('/warga/detail-surat/{suratUID}', [RiwayatSuratController::class, 'detailSurat'])->name('warga.detailSurat');
     //SURAT MENYURAT
 
 });

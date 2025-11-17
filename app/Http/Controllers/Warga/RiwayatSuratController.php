@@ -33,6 +33,8 @@ class RiwayatSuratController extends Controller
         $uid = $session->uid;
         $surat = $this->firestore->getSurat($uid);
 
+        // dd($surat);
+
         return view('warga.riwayatSurat', compact('surat'));
     }
 
@@ -100,4 +102,13 @@ class RiwayatSuratController extends Controller
             return redirect()->back()->withErrors('Gagal mencetak surat: ' . $e->getMessage());
         }
     }
+
+    public function detailSurat($suratUID)
+    {
+        $collection = 'surat';
+        $surat = $this->firestore->getDocument($collection, $suratUID);
+
+        return view('warga.detailSurat', compact('surat'));
+    }
+
 }

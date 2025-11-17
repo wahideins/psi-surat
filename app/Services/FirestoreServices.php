@@ -140,9 +140,6 @@ public function clearDocumentValues(string $collection, string $documentId, arra
     }
 }
 
-
-    
-
     public function addUser(array $data)
     {
         return $this->firestore

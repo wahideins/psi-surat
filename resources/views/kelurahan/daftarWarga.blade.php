@@ -30,7 +30,7 @@ Daftar Warga
                 @forelse($warga as $user)
                     <tr>
                         <td>{{ $user['nama'] ?? '-' }}</td>
-                        <td>{{ $user['email'] ?? '-' }}</td>
+                        <td>{{ $user['alamat'] ?? '-' }}</td>
                         <td>{{ $user['rt'] ?? '-' }}</td>
                         <td>{{ $user['rw'] ?? '-' }}</td>
                         <td><a href="{{route('detailWarga', $user['uid'] ?? '-')}}">Detail</a></td>
