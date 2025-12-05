@@ -6,18 +6,26 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Kreait\Firebase\Auth as FirebaseAuth;
 use App\Services\FirestoreServices;
+use App\Services\RealtimeServices;
+use App\Services\SupabaseStorageService;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
+
 
 class RegistrasiController extends Controller
 {
     protected $auth;
     protected $firestore;
+    protected $realtime;
+    protected $supabase;
 
-    public function __construct(FirebaseAuth $auth, FirestoreServices $firestore)
+    public function __construct(FirebaseAuth $auth, FirestoreServices $firestore, RealtimeServices $realtime, SupabaseStorageService $supabase)
     {
         $this->auth = $auth;
         $this->firestore = $firestore;
+        $this->realtime = $realtime;
+        $this->supabase = $supabase;
     }
 
     public function tampilkanForm()
@@ -48,13 +56,57 @@ class RegistrasiController extends Controller
             'email' => 'required|email',
             'password' => 'required|min:6',
             'foto_ktp' => 'required|file|mimes:jpg,jpeg,png|max:2048',
+            'foto_kk' => 'required|file|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-        // Simpan foto KTP ke storage publik
-        if ($request->hasFile('foto_ktp')) { 
-            $path = $request->file('foto_ktp')->store('ktp', 'public'); 
-            $validated['foto_ktp_url'] = asset('storage/' . $path); 
-            unset($validated['foto_ktp']); }
+
+        // UPLOAD FOTO KTP
+        if ($request->hasFile('foto_ktp')) {
+            // Pastikan folder ada
+            Storage::disk('local')->makeDirectory('temp');
+
+            // Simpan file
+            $tempPath = Storage::disk('local')->putFile('temp', $request->file('foto_ktp'));
+
+            // Absolute path
+            $fullPath = Storage::disk('local')->path($tempPath);
+            \Log::info("CEK FILE: " . $fullPath . ' exists? ' . (file_exists($fullPath) ? 'YES' : 'NO'));
+
+            // Nama file di Supabase
+            $fileName = 'ktp/' . uniqid() . '.' . $request->file('foto_ktp')->getClientOriginalExtension();
+
+
+            // Upload
+            $validated['foto_ktp_url'] = $this->supabase->upload($fullPath, $fileName);
+
+            // Hapus setelah upload
+            Storage::disk('local')->delete($tempPath);
+        }
+
+
+        // UPLOAD FOTO KK
+        if ($request->hasFile('foto_kk')) {
+            // Pastikan folder ada
+            Storage::disk('local')->makeDirectory('temp');
+
+            // Simpan file
+            $tempPath = Storage::disk('local')->putFile('temp', $request->file('foto_kk'));
+
+            // Absolute path
+            $fullPath = Storage::disk('local')->path($tempPath);
+            \Log::info("CEK FILE: " . $fullPath . ' exists? ' . (file_exists($fullPath) ? 'YES' : 'NO'));
+
+            // Nama file di Supabase
+            $fileName = 'kk/' . uniqid() . '.' . $request->file('foto_ktp')->getClientOriginalExtension();
+
+
+            // Upload
+            $validated['foto_kk_url'] = $this->supabase->upload($fullPath, $fileName);
+
+            // Hapus setelah upload
+            Storage::disk('local')->delete($tempPath);
+        }
+
 
         // Format nomor HP
         if (!str_starts_with($validated['no_hp'], '+62')) {
@@ -129,12 +181,14 @@ class RegistrasiController extends Controller
             'rw' => $validated['rw'],
             'email' => $validated['email'],
             'urlFotoKtp' => $validated['foto_ktp_url'],
+            'urlFotoKk'  => $validated['foto_kk_url'], 
             'uid' => $firebaseUser->uid,
             'role' => 'warga',
             'createdAt' => now()->toDateTimeString(),
         ];
 
         $this->firestore->addUser($userData);
+        $this->realtime->set("penduduks/{$userData['uid']}", $userData);
 
         return redirect()->back()->with('success', 'Pendaftaran berhasil! Cek email Anda untuk verifikasi.');
     }

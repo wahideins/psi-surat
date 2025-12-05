@@ -50,7 +50,7 @@ class FirestoreServices
                 $this->firestore
                     ->collection($collection)
                     ->document($uid)
-                    ->set($data, ['merge' => true]); // ✅ merge data agar field lama tetap ada
+                    ->set($data, ['merge' => true]);
                 return true;
             } catch (GoogleException $e) {
                 \Log::error('Firestore addOrUpdateDocument error: ' . $e->getMessage());
@@ -139,6 +139,27 @@ public function clearDocumentValues(string $collection, string $documentId, arra
         return false;
     }
 }
+
+    public function getByField(string $collection, string $field, $value): array
+    {
+        $query = $this->firestore
+            ->collection($collection)
+            ->where($field, '=', $value)
+            ->documents();
+
+        $data = [];
+
+        foreach ($query as $document) {
+            if ($document->exists()) {
+                $item = $document->data();
+                $item['id'] = $document->id();
+                $data[] = $item;
+            }
+        }
+
+        return $data;
+    }
+
 
     public function addUser(array $data)
     {

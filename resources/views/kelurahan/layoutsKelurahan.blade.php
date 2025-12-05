@@ -15,13 +15,9 @@
     <div class="container">
         <div class="item" id="sidebar">
             <div class="logo">
-                <img src="{{ asset('img/logo sukorame berdaya 2025.png') }}" alt="" width="164">
+                <img src="{{ asset('img/logo-kediri.png') }}" alt="" width="64">
             </div>
-
-            <div class="header">
-                <h1>SIMARSU</h1>
-            </div>
-
+            
             <div class="nav-item">
                 <ul>
                     <li><a href="{{ route('dashboardKelurahan') }}">Dashboard</a></li>

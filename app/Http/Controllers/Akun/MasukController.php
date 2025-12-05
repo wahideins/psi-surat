@@ -66,8 +66,11 @@ class MasukController extends Controller
                     return redirect()->route('dashboardWarga')->with('success', 'Berhasil login!');
                     break;
                 
-                case 'rtrw':
-                    return redirect()->route('dashboardRTRW')->with('success', 'Berhasil login!');
+                case 'rt':
+                    return redirect()->route('suratMasukRt')->with('success', 'Berhasil login!');
+                    break;
+                case 'rw':
+                    return redirect()->route('suratMasukRw')->with('success', 'Berhasil login!');
                     break;
                     
                 case 'kelurahan':

@@ -2,103 +2,134 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Surat Pengantar RT/RW</title>
+    <title>Surat Pengantar</title>
 
-<style>
-    body {
-        font-family: DejaVu Sans, sans-serif;
-        margin: 0;
-        padding: 0;
-        font-size: 3.5mm;
-    }
+    <style>
+        body {
+            font-family: "Times New Roman", serif;
+            font-size: 12pt;
+            margin: 0;
+            padding: 0;
+        }
 
-    .halaman {
-        width: 210mm;
-        min-height: 297mm;
-        padding: 15mm;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
-    }
+        .halaman {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 20mm;
+            box-sizing: border-box;
+        }
 
-    .content {
-        flex: 1; 
-        display: flex;
-        flex-direction: column;
-    }
+        .text-center { text-align: center; }
 
-    .row {
-        display: flex;
-        flex-direction: row;
-        width: 100%;
-    }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 12pt;
+        }
 
-    .kolom {
-        flex: 1;
-    }
+        .data-table td {
+            padding: 3px 0;
+        }
 
-    .ttd-wrapper {
-        margin-top: 10mm;
-        display: flex;
-        flex-direction: row;
-        justify-content: space-between;
-    }
+        .label {
+            width: 170px;
+        }
 
-    .ttd-box {
-        width: 60mm;
-        text-align: center;
-    }
+        .mt-20 { margin-top: 20px; }
+        .mt-40 { margin-top: 40px; }
 
-    .space-ttd {
-        height: 25mm; /* ruang tanda tangan */
-    }
-</style>
+        .ttd-wrapper {
+            margin-top: 60px;
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .ttd-box {
+            width: 100%;
+            text-align: right;
+        }
+
+        .space-ttd {
+            height: 60px;
+        }
+    </style>
 
 </head>
-
 <body>
+
 <div class="halaman">
 
-    <div class="content">
-        <h2 style="text-align:center; margin-bottom: 5mm;">
-            SURAT KETERANGAN
-        </h2>
-
-        <div class="row" style="margin-bottom: 4mm;">
-            <div class="kolom">Nama</div>
-            <div class="kolom">:  {{ $biodata['nama'] }} </div>
-        </div>
-
-        <div class="row" style="margin-bottom: 4mm;">
-            <div class="kolom">Nomor RT</div>
-            <div class="kolom">: {{ $namaRT }}</div>
-        </div>
-
-        <p style="text-align: justify; margin-top: 5mm;">
-            Dengan ini menerangkan bahwa yang bersangkutan benar adalah warga lingkungan RT tersebut dan mengajukan
-            permohonan terkait: <b> {{ $data['kategori'] }} </b>.
-        </p>
-
-        <p style="margin-top: 5mm;">
-            Demikian surat ini dibuat untuk dipergunakan sebagaimana mestinya.
-        </p>
-
+    <!-- HEADER -->
+    <div class="text-center">
+        <b>RUKUN TETANGGA {{ $biodata['rt'] }} <br>
+        KELURAHAN SUKORAME KECAMATAN MOJOROTO <br>
+        KOTA KEDIRI</b>
     </div>
 
-    <!-- TTD SELALU DI HALAMAN PERTAMA -->
-    <div class="ttd-wrapper">
-        <div class="ttd-box">
-            <p>Mengetahui,</p>
-            <p>Ketua RT  {{ $biodata['rt'] }} </p>
-            <div class="space-ttd"></div>
-            <p><u>$namaRT </u></p>
-        </div>
+    <hr style="margin: 8px 0 20px 0;">
 
+    <!-- JUDUL -->
+    <h3 class="text-center" style="margin-top: 10px;">
+        <u>SURAT PENGANTAR</u><br>
+    </h3>
+
+    <!-- PEMBUKA -->
+    <p>
+        Saya yang bertanda tangan dibawah ini:
+    </p>
+
+    <!-- DATA DIRI -->
+    <table class="data-table">
+        <tr>
+            <td class="label">Nama Lengkap</td>
+            <td>: {{ $biodata['nama'] ?? '-' }}</td>
+        </tr>
+        <tr>
+            <td>Jenis Kelamin</td>
+            <td>: {{ $biodata['jenisKelamin'] ?? '-' }}</td>
+        </tr>
+        <tr>
+            <td>Tempat / Tanggal Lahir</td>
+            <td>: {{ $biodata['tempatLahir'] ?? '-' }}, {{ $biodata['tanggalLahir'] ?? '-' }}</td>
+        </tr>
+        <tr>
+            <td>No. KTP / KK</td>
+            <td>: {{ $biodata['nik'] ?? '-' }}</td>
+        </tr>
+        <tr>
+            <td>Kewarganegaraan</td>
+            <td>: WNI</td>
+        </tr>
+        <tr>
+            <td>Agama</td>
+            <td>: {{ $biodata['agama'] ?? '-' }}</td>
+        </tr>
+        <tr>
+            <td>Alamat</td>
+            <td>: {{ $biodata['alamat'] ?? '-' }}</td>
+        </tr>
+    </table>
+
+    <!-- ISI SURAT -->
+    <p class="mt-20" style="text-align: justify;">
+        Merupakan warga di wilayah RT {{ $biodata['rt'] }}
+        Kelurahan Sukorame. Surat pengantar ini dibuat untuk keperluan
+        <b>{{ $data['kategori'] ?? 'kelengkapan administrasi' }}</b>.
+    </p>
+
+    <p style="margin-top: 15px;">
+        Demikian surat pengantar ini dibuat agar dapat dipergunakan sebagaimana mestinya.
+    </p>
+
+    <!-- TANDA TANGAN -->
+    <div class="ttd-wrapper mt-40">
         <div class="ttd-box">
-            <p> {{ now()->translatedFormat('d F Y') }} </p>
-            <p>Pemohon,</p>
+            <p>Kediri, {{ now()->translatedFormat('d F Y') }}</p>
+            <p>Pemohon, </p>
             <div class="space-ttd"></div>
-            <p><u> {{ $biodata['nama'] }} </u></p>
+            <p><b><u>{{ $biodata['nama'] ?? '................................' }}</u></b></p>
         </div>
     </div>
 

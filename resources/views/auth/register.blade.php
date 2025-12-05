@@ -80,7 +80,15 @@
         @error('jenis_kelamin') <span class="error">{{ $message }}</span> @enderror
 
         <label>Agama:</label>
-        <input type="text" name="agama" value="{{ old('agama') }}" required>
+        <select name="agama" required>
+            <option value="">-- Pilih Agama --</option>
+            <option value="Islam">Islam</option>
+            <option value="Kristen Protestan">Kristen Protestan</option>
+            <option value="Kristen Katolik">Kristen Katolik</option>
+            <option value="Buddha">Buddha</option>
+            <option value="Hindu">Hindu</option>
+            <option value="Konghucu">Konghucu</option>
+        </select>
         @error('agama') <span class="error">{{ $message }}</span> @enderror
 
         <label>No. HP:</label>
@@ -163,11 +171,17 @@
         <label>Foto KTP:</label>
         <input type="file" name="foto_ktp" accept="image/*" required>
         @error('foto_ktp') <span class="error">{{ $message }}</span> @enderror
+
+        <label>Foto KK:</label>
+        <input type="file" name="foto_kk" accept="image/*" required>
+        @error('foto_kk') <span class="error">{{ $message }}</span> @enderror
     </div>
 
     <div class="nav-buttons">
         <button type="button" id="prevBtn" onclick="nextPrev(-1)">Sebelumnya</button>
         <button type="button" id="nextBtn" onclick="nextPrev(1)">Berikutnya</button>
+        <a href="{{ route('login') }}">Kembali ke Halaman Login</a>
+
         <button type="submit" id="submitBtn">Simpan</button>
     </div>
 </form>

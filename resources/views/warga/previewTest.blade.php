@@ -46,7 +46,7 @@
 
     .ttd-box {
         width: 60mm;
-        text-align: center;
+        text-align: left;
     }
 
     .space-ttd {
@@ -66,17 +66,32 @@
 
         <div class="row" style="margin-bottom: 4mm;">
             <div class="kolom">Nama</div>
-            <div class="kolom">:  $biodata['nama'] </div>
+            <div class="kolom"> $biodata['nama'] ?? '-'  </div>
         </div>
 
         <div class="row" style="margin-bottom: 4mm;">
-            <div class="kolom">Nomor RT</div>
-            <div class="kolom">: $namaRT</div>
+            <div class="kolom">Tempat/Tanggal Lahir</div>
+            <div class="kolom"> $biodata['tempatLahir'] ?? '-'/ $biodata['tanggalLahir']   </div>
+        </div>
+
+        <div class="row" style="margin-bottom: 4mm;">
+            <div class="kolom">Jenis Kelamin</div>
+            <div class="kolom"> $biodata['jenisKelamin'] ?? '-'  </div>
+        </div>
+        
+        <div class="row" style="margin-bottom: 4mm;">
+            <div class="kolom">Agama</div>
+            <div class="kolom"> $biodata['agama'] ?? '-'  </div>
+        </div>
+        
+        <div class="row" style="margin-bottom: 4mm;">
+            <div class="kolom">alamat</div>
+            <div class="kolom"> $biodata['alamat'] ?? '-'  </div>
         </div>
 
         <p style="text-align: justify; margin-top: 5mm;">
-            Dengan ini menerangkan bahwa yang bersangkutan benar adalah warga lingkungan RT tersebut dan mengajukan
-            permohonan terkait: <b> $data['kategori'] </b>.
+            Dengan ini menerangkan bahwa yang bersangkutan benar adalah warga lingkungan RT dan RW tersebut untuk mengajukan
+            permohonan terkait: <b>  $data['kategori'] ?? '-'  </b>.
         </p>
 
         <p style="margin-top: 5mm;">
@@ -88,17 +103,10 @@
     <!-- TTD SELALU DI HALAMAN PERTAMA -->
     <div class="ttd-wrapper">
         <div class="ttd-box">
-            <p>Mengetahui,</p>
-            <p>Ketua RT  $biodata['rt'] </p>
-            <div class="space-ttd"></div>
-            <p><u>$namaRT </u></p>
-        </div>
-
-        <div class="ttd-box">
-            <p> now()->translatedFormat('d F Y') </p>
+            <p>  now()->translatedFormat('d F Y')  </p>
             <p>Pemohon,</p>
             <div class="space-ttd"></div>
-            <p><u> $biodata['nama'] </u></p>
+            <p><u>  $biodata['nama'] ?? '-'  </u></p>
         </div>
     </div>
 

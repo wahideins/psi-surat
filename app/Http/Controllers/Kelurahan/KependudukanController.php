@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Kelurahan;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Services\FirestoreServices;
+use App\Services\RealtimeServices;
 use Kreait\Firebase\Auth as FirebaseAuth;
 use Illuminate\Support\Facades\Session;
 use Carbon\Carbon;
@@ -14,8 +15,9 @@ class KependudukanController extends Controller
 
     protected $auth;
     protected $firestore;
+    protected $realtime;
 
-    public function __construct(FirebaseAuth $auth, FirestoreServices $firestore)
+    public function __construct(FirebaseAuth $auth, FirestoreServices $firestore, RealtimeServices $realtime    )
     {
         $this->auth = $auth;
         $this->firestore = $firestore;
@@ -24,7 +26,7 @@ class KependudukanController extends Controller
     public function getWarga()
     {
         // Ambil semua user dari Firestore
-        $warga = $this->firestore->getCollectionData('users');
+        $warga = $this->firestore->getCollectionData('users') ?? $this->realtime->get('penduduks.json');
 
         // dd($warga);
 

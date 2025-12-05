@@ -4,7 +4,7 @@
 @endpush
 @section('content')
     <div class="header">
-        <h2>Biodata</h2>
+        <h2>Biodata <a title="Perbarui Data" href="{{ route('formEditBiodata', ['uid' => $biodata['uid']]) }}"><i class="fa-solid fa-pen-to-square"></i></a></h2>
         <p>{{ $biodata['nama'] ?? '-' }} ( {{ $biodata['statusDiKeluarga'] ?? '-'}} )</p>
     </div>
 
@@ -14,7 +14,7 @@
             <tbody>
                 <tr><th>NIK</th><td>:{{ $biodata['nik'] ?? '-' }}</td></tr>
                 <tr><th>Nama</th><td>:{{ $biodata['nama'] ?? '-' }}</td></tr>
-                <tr><th>Tempat/Tgl Lahir</th><td>:{{ $biodata['tempatLahir'] ?? '-' }}, {{ $biodata['tanggal_lahir'] ?? '-' }}</td></tr>
+                <tr><th>Tempat/Tgl Lahir</th><td>:{{ $biodata['tempatLahir'] ?? '-' }}, {{ $biodata['tanggalLahir'] ?? '-' }}</td></tr>
                 <tr><th>Jenis Kelamin</th><td>:{{ $biodata['jenisKelamin'] ?? '-' }}</td></tr>
                 <tr><th>Alamat</th><td>:{{ $biodata['alamat'] ?? '-' }}</td></tr>
                 <tr><th>RT/RW</th><td>:{{ $biodata['rt'] ?? '-' }}/{{ $biodata['rw'] ?? '-' }}</td></tr>
@@ -32,13 +32,31 @@
             </tbody>
         </table>
     </div>
+
+    <div class="header">
+    <h2>Dokumen Pendukung:</h2>
+    </div>
+
+
+    <div class="dokumen-pendukung">
+        <div class="kk">
+            <div class="header">
+                <h2>Kartu Keluarga</h2>
+            </div>
+            <img src="{{ $biodata['urlFotoKk'] }}" alt="">
+        </div>
+
+        <div class="ktp">
+            <div class="header">
+                <h2>                Kartu Tanda Penduduk</h2>
+
+            </div>
+            <img src="{{ $biodata['urlFotoKtp'] }}" alt="">
+        </div>
+    </div>
     @else
         <p style="text-align:center; color:#2C6F56;">Tidak ada data ditemukan.</p>
     @endif
 
-    <div class="header">
-        <h2>Anggota Keluarga</h2>
-        <p>{{ $biodata['nama'] ?? '-' }} Jr. ( Anak )</p>
-    </div>
 
 @endsection
