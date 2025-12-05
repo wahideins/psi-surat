@@ -11,7 +11,10 @@ main{
 
 .container-kiri{
     width: 45%;
-    background-image: linear-gradient(to bottom, #287161, #3BA68F, #3BA68F);
+    
+    /* WARNA BARU (gradasi ungu) */
+    background-image: linear-gradient(to bottom, #5A3D8E, #7B57C9, #9E7BFF);
+
     border-radius: 0 60px 60px 0;
     display: flex;
     flex-direction: column;
@@ -63,7 +66,10 @@ main{
 .btn-submit{
     padding: 16px;
     border: none;
-    background-color: #287161;
+
+    /* WARNA TOMBOL GANTI UNGU */
+    background-color: #7B57C9;
+
     border-radius: 10px;
     color: white;
     font-family: 'Alexandria';
@@ -72,7 +78,7 @@ main{
 }
 
 .btn-submit:hover{
-    background-color: #2871616c;
+    background-color: #7B57C98c; /* versi lebih transparan */
 }
 
 @media (max-width: 768px) {

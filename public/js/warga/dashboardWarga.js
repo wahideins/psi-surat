@@ -23,3 +23,17 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 });
+
+document.addEventListener("scroll", () => {
+    const menu = document.querySelector(".menu-toggle");
+
+    const scrollPosition = window.innerHeight + window.scrollY;
+    const pageHeight = document.documentElement.scrollHeight;
+
+    // Jika sudah berada sangat dekat dengan bawah halaman
+    if (scrollPosition >= pageHeight - 20) {
+        menu.classList.add("hide-menu");
+    } else {
+        menu.classList.remove("hide-menu");
+    }
+});

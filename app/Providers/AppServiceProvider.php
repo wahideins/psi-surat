@@ -6,6 +6,8 @@ use Illuminate\Support\ServiceProvider;
 use Kreait\Firebase\Factory;
 use Kreait\Firebase\Auth;
 use Google\Cloud\Firestore\FirestoreClient;
+use Carbon\Carbon;
+
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,5 +29,8 @@ class AppServiceProvider extends ServiceProvider
         });
     }
 
-    public function boot() {}
+    public function boot() 
+    {
+        Carbon::setLocale('id');
+    }
 }

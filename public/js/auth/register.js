@@ -55,60 +55,12 @@ function validateStep(stepNum) {
 
 // === Data Wilayah ===
 const kotaData = {
-    "Kediri": ["Kota", "Mojoroto", "Pesantren"],
+    "Kediri": ["Mojoroto"],
 };
 
 const kelurahanData = {
-    "Kota": ["Semampir", 
-        "Dandangan",
-        "Ngadirejo",
-        "Pakelan",
-        "Pocanan",
-        "Banjaran",
-        "Jagalan",
-        "Kemasan",
-        "Kaliombo",
-        "Kampung Dalem",
-        "Ngronggo",
-        "Manisrenggo",
-        "Balowerti",
-        "Rejomulyo",
-        "Ringin Anom",
-        "Setono Gedong",
-        "Setono Pande"
-    ],
     "Mojoroto": [
-        "Lirboyo",
-        "Campurejo",
-        "Bandar Lor",
-        "Dermo",
-        "Mrican",
-        "Mojoroto",
-        "Ngampel",
-        "Gayam",
         "Sukorame",
-        "Pojok",
-        "Tamanan",
-        "Bandar Kidul",
-        "Banjarmelati",
-        "Bujel",
-    ],
-    "Peantren": [
-        "Jamsaren", 
-        "Bangsal",
-        "Burengan",
-        "Pesantren",
-        "Pakunden",
-        "Singonegaran",
-        "Tinalan",
-        "Banaran",
-        "Tosaren",
-        "Betet",
-        "Blabak",
-        "Bawang",
-        "Ngletih",
-        "Tempurejo",
-        "Ketami",
     ],
 };
 

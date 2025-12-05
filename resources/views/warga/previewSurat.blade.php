@@ -2,81 +2,138 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Preview Surat Pengantar RT/RW</title>
+    <title>Surat Pengantar</title>
+
     <style>
         body {
             font-family: "Times New Roman", serif;
-            margin: 40px;
-            line-height: 1.6;
+            font-size: 12pt;
+            margin: 0;
+            padding: 0;
         }
-        .kop {
-            text-align: center;
-            border-bottom: 2px solid #000;
-            margin-bottom: 20px;
+
+        .halaman {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 20mm;
+            box-sizing: border-box;
         }
-        .judul {
-            text-align: center;
-            text-decoration: underline;
-            font-weight: bold;
-            font-size: 18px;
+
+        .text-center { text-align: center; }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 12pt;
         }
-        .isi {
-            text-align: justify;
-            margin-top: 20px;
+
+        .data-table td {
+            padding: 3px 0;
         }
-        .ttd {
-            display:flex;
-            justify-content:center;
-            margin-top: 40px;
+
+        .label {
+            width: 170px;
+        }
+
+        .mt-20 { margin-top: 20px; }
+        .mt-40 { margin-top: 40px; }
+
+        .ttd-wrapper {
+            margin-top: 60px;
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .ttd-box {
+            width: 100%;
             text-align: right;
         }
-        .ttd-rt{
-            text-align:left;
+
+        .space-ttd {
+            height: 60px;
         }
     </style>
+
 </head>
 <body>
 
-    <div class="kop">
-        <h3>RUKUN TETANGGA DAN RUKUN WARGA</h3>
-        <p>Desa {{ $biodata['kelurahan'] ?? '-' }}, Kecamatan {{ $biodata['kecamatan'] ?? '-' }}</p>
+<div class="halaman">
+
+    <!-- HEADER -->
+    <div class="text-center">
+        <b>RUKUN TETANGGA {{ $biodata['rt'] }} <br>
+        KELURAHAN SUKORAME KECAMATAN MOJOROTO <br>
+        KOTA KEDIRI</b>
     </div>
 
-    <div class="judul">SURAT PENGANTAR RT/RW</div>
-    <p style="text-align:center;">Nomor: ................../{{$biodata['rt']}}/{{$biodata['rw']}}/{{ date('Y') }}</p>
+    <hr style="margin: 8px 0 20px 0;">
 
-    <div class="isi">
-        <p>Yang bertanda tangan di bawah ini menerangkan bahwa:</p>
+    <!-- JUDUL -->
+    <h3 class="text-center" style="margin-top: 10px;">
+        <u>SURAT PENGANTAR</u><br>
+    </h3>
 
-        <table style="margin-left:20px;">
-            <tr><td>Nama</td><td></td><td>:{{ $biodata['nama'] ?? '-' }}</td></tr>
-            <tr><td>NIK</td><td></td><td>:{{ $biodata['nik'] ?? '-' }}</td></tr>
-            <tr><td>Alamat</td><td></td><td>:{{ $biodata['alamat'] ?? '-' }}</td></tr>
-        </table>
+    <!-- PEMBUKA -->
+    <p>
+        Saya yang bertanda tangan dibawah ini:
+    </p>
 
-        <p>Adalah benar warga yang bertempat tinggal di alamat tersebut di atas dan yang bersangkutan bermaksud untuk:</p>
-        <p style="margin-left:20px;"><b>{{ $kategori ?? '-' }}</b></p>
+    <!-- DATA DIRI -->
+    <table class="data-table">
+        <tr>
+            <td class="label">Nama Lengkap</td>
+            <td>: {{ $biodata['nama'] ?? '-' }}</td>
+        </tr>
+        <tr>
+            <td>Jenis Kelamin</td>
+            <td>: {{ $biodata['jenisKelamin'] ?? '-' }}</td>
+        </tr>
+        <tr>
+            <td>Tempat / Tanggal Lahir</td>
+            <td>: {{ $biodata['tempatLahir'] ?? '-' }}, {{ $biodata['tanggalLahir'] ?? '-' }}</td>
+        </tr>
+        <tr>
+            <td>No. KTP / KK</td>
+            <td>: {{ $biodata['nik'] ?? '-' }}</td>
+        </tr>
+        <tr>
+            <td>Kewarganegaraan</td>
+            <td>: WNI</td>
+        </tr>
+        <tr>
+            <td>Agama</td>
+            <td>: {{ $biodata['agama'] ?? '-' }}</td>
+        </tr>
+        <tr>
+            <td>Alamat</td>
+            <td>: {{ $biodata['alamat'] ?? '-' }}</td>
+        </tr>
+    </table>
 
-        <p>Demikian surat pengantar ini dibuat untuk dipergunakan sebagaimana mestinya.</p>
-    </div>
+    <!-- ISI SURAT -->
+    <p class="mt-20" style="text-align: justify;">
+        Merupakan warga di wilayah RT {{ $biodata['rt'] }}
+        Kelurahan Sukorame. Surat pengantar ini dibuat untuk keperluan
+        <b>{{ $data['kategori'] ?? 'kelengkapan administrasi' }}</b>.
+    </p>
 
-    <div class="ttd">
-        <div class="ttd-rt">
-            <p style="color:white;">{{ $biodata['kota'] ?? 'Kota' }}, {{ $tanggal ?? '-' }}</p>
-            <p>Ketua RT {{$biodata['rt']}}</p><br><br>
-            <p><b>$namaRT</b></p>
+    <p style="margin-top: 15px;">
+        Demikian surat pengantar ini dibuat agar dapat dipergunakan sebagaimana mestinya.
+    </p>
+
+    <!-- TANDA TANGAN -->
+    <div class="ttd-wrapper mt-40">
+        <div class="ttd-box">
+            <p>Kediri, {{ now()->translatedFormat('d F Y') }}</p>
+            <p>Pemohon, </p>
+            <div class="space-ttd"></div>
+            <p><b><u>{{ $biodata['nama'] ?? '................................' }}</u></b></p>
         </div>
-        <div class="ttd-rw">
-            <p>{{ $biodata['kota'] ?? 'Kota' }}, {{ $tanggal ?? '-' }}</p>
-            <p>Ketua RW {{$biodata['rw']}}</p><br><br>
-            <p><b>$namaRW</b></p>
-        </div>
     </div>
 
-    <div class="lampiran">
-        Lampiran:
-        <img src="" alt="{{$biodata['foto_ktp_url']}}">
-    </div>
+</div>
 
 </body>
 </html>

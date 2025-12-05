@@ -6,6 +6,7 @@
     <title>Dashboard Warga</title>
     <link rel="stylesheet" href="{{ asset('css/layouts.css') }}">
     <script src="{{ asset('js/warga/dashboardWarga.js') }}" defer></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     @stack('styles')
 </head>
 
@@ -14,13 +15,7 @@
     <div class="container">
         <div class="item" id="sidebar">
             <div class="logo">
-                <img src="{{ asset('img/logo sukorame berdaya 2025.png') }}" alt="" width="164">
-            </div>
-
-
-
-            <div class="header">
-                <h1>SIMARSU</h1>
+                <img src="{{ asset('img/logo-kediri.png') }}" alt="" width="64">
             </div>
 
             <div class="nav-item">
@@ -29,6 +24,7 @@
                     <li><a href="{{ route('ajukanSurat')}}">Ajukan Surat</a></li>
                     <li><a href="{{ route('warga.riwayatSurat')}}">Riwayat Surat</a></li>
                     <li><a href="{{ route('biodataWarga') }}">Biodata</a></li>
+                    <li><a href="{{ route('warga.anggotaKeluarga') }}">Anggota Keluarga</a></li>
 
                     <!-- Dropdown -->
                     <li class="dropdown">

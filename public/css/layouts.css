@@ -11,8 +11,6 @@ body::-webkit-scrollbar {
     display: none;
 }
 
-
-
 .container {
     display: flex;
     gap: 0px;
@@ -27,17 +25,21 @@ body::-webkit-scrollbar {
     padding: 12px;
 }
 
+.logo {
+    background-color: #543791;
+}
+
 .header {
-    border-top: 1px solid #FAF8F1;
-    border-bottom: 1px solid #FAF8F1;
+    border-top: 1px solid #F4F1FA;
+    border-bottom: 1px solid #F4F1FA;
 }
 
 /* === SIDEBAR === */
 .item:nth-child(1) {
-    background-color: #449486;
+    background-color: #543791;
     height: 100%;
     order: 1;
-    width: 218px;
+    width: 15vw;
     overflow-y: scroll;
     color: white;
     display: block;
@@ -50,24 +52,27 @@ body::-webkit-scrollbar {
     display: none;
 }
 
+/* === CONTENT AREA === */
 .item:nth-child(2) {
     top: 68px;
     left: 218px;
-    margin-bottom: 8px;
-    background-color: #FAF8F1;
-    height: 100%;
+    padding-bottom: 16px;
+    background-color: #F4F1FA;
+    height: 120vh;
     order: 2;
     flex-grow: 1;
-    color: #287161;
+    color: #3C2B6E;
     overflow-y: scroll;
     height: 100vh;
     padding: 16px;
+    max-width: 90vw;
 }
 
 .item:nth-child(2)::-webkit-scrollbar{
     display: none;
 }
 
+/* === NAVIGATION === */
 .nav-item {
     width: 100%;
     padding: 0;
@@ -81,8 +86,6 @@ body::-webkit-scrollbar {
     flex-direction: column;
     align-items: stretch;
     list-style: none;
-    margin: 0;
-    padding: 0;
 }
 
 .nav-item li {
@@ -94,7 +97,7 @@ body::-webkit-scrollbar {
 .nav-item button {
     display: block;
     width: 100%;
-    color: #FAF8F1;
+    color: #F4F1FA;
     text-decoration: none;
     padding: 12px 16px;
     text-align: left;
@@ -104,17 +107,18 @@ body::-webkit-scrollbar {
     transition: background-color 0.2s, color 0.2s;
 }
 
+/* Hover ungu */
 .nav-item a:hover,
 .nav-item button:hover {
-    background-color: #E0F0E9;
-    color: #2C6F56;
+    background-color: #E8E2F7;
+    color: #543791;
 }
 
 /* === DROPDOWN === */
 .dropdown-menu {
     display: none;
     flex-direction: column;
-    border-left: 1px solid #FAF8F1;
+    border-left: 1px solid #F4F1FA;
     margin-left: 28px;
     padding-left: 28px;
 }
@@ -135,7 +139,7 @@ body::-webkit-scrollbar {
     position: fixed;
     bottom: 14px;
     left: 14px;
-    background-color: #449486;
+    background-color: #543791;
     border: none;
     color: white;
     padding: 10px 14px;
@@ -147,10 +151,10 @@ body::-webkit-scrollbar {
 }
 
 .menu-toggle:hover {
-    background-color: #36796c;
+    background-color: #6A4BB5;
 }
 
-.dropdown button{
+.dropdown button {
     font-size: larger;
 }
 
@@ -161,7 +165,6 @@ body::-webkit-scrollbar {
         height: auto;
     }
 
-    /* Sidebar jadi off-canvas */
     .item:nth-child(1) {
         position: fixed;
         top: 0;
@@ -176,7 +179,6 @@ body::-webkit-scrollbar {
         transform: translateX(0);
     }
 
-    /* Konten bergeser ke bawah */
     .item:nth-child(2) {
         flex-grow: 1;
         width: 100%;

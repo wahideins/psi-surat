@@ -53,6 +53,7 @@ Detail Warga
     <p>: {{ $warga['statusPerkawinan'] ?? '-'}} </p>
     <p>: {{ $warga['statusDiKeluarga'] ?? '-'}} </p>
     <p>: {{ $warga['pekerjaan'] ?? '-'}} </p>
+    <p>: {{$warga['email'] ?? '-'}}</p>
   </div>
 </div>
 

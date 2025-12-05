@@ -11,40 +11,26 @@
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
     <div class="header">
-        <h3>Menerangkan Bahwa:</h3>
+        <h3>Pemohon</h3>
+        <p>Pilih pemohon untuk surat yang akan dibuat/diajukan:</p>
     </div>
-    @if(count($biodata) > 0)
-    <div class="biodata">
-        <table>
-            <tbody>
-                <tr><th>NIK</th><td>:{{ $biodata['nik'] ?? '-' }}</td></tr>
-                <tr><th>Nama</th><td>:{{ $biodata['nama'] ?? '-' }}</td></tr>
-                <tr><th>Tempat/Tgl Lahir</th><td>:{{ $biodata['tempat_lahir'] ?? '-' }}, {{ $biodata['tanggal_lahir'] ?? '-' }}</td></tr>
-                <tr><th>Jenis Kelamin</th><td>:{{ $biodata['jenis_kelamin'] ?? '-' }}</td></tr>
-                <tr><th>Alamat</th><td>:{{ $biodata['nama_jalan'] ?? '-' }}</td></tr>
-                <tr><th>RT/RW</th><td>:{{ $biodata['rt'] ?? '-' }}/{{ $biodata['rw'] ?? '-' }}</td></tr>
-            </tbody>
-        </table>
-        
-
-        <table>
-            <tbody>
-                <tr><th>Kel/Desa</th><td>:{{ $biodata['kelurahan'] ?? '-' }}</td></tr>
-                <tr><th>Kecamatan</th><td>:{{ $biodata['kecamatan'] ?? '-' }}</td></tr>
-                <tr><th>Agama</th><td>:{{ $biodata['agama'] ?? '-' }}</td></tr>
-                <tr><th>Status Perkawinan</th><td>:{{ $biodata['status_perkawinan'] ?? '-' }}</td></tr>
-                <tr><th>Pekerjaan</th><td>:{{ $biodata['pekerjaan'] ?? '-' }}</td></tr>
-                <tr><th>Kewarganegaraan</th><td>:{{ $biodata['kewarganegaraan'] ?? '-' }}</td></tr>
-            </tbody>
-        </table>
-    </div>
-    @else
-        <p style="text-align:center; color:#2C6F56;">Tidak ada data ditemukan.</p>
-    @endif
 
     <form id="formSurat" method="POST" action="{{ route('warga.ajukanSurat.submit') }}">
         @csrf
         <div class="form-group">
+            <input type="hidden" name="pengajuData" id="pengajuData">
+
+            <select id="gantiData" class="form-control">
+                <option value="{{ json_encode($biodata) }}">(Kepala Keluarga) {{ $biodata['nama'] }}</option>
+
+                @foreach($anggota as $a)
+                    <option value="{{ json_encode($a) }}">
+                        {{ $a['nama'] }} - {{ $a['nik'] }}
+                    </option>
+                @endforeach
+            </select>
+
+
             <label for="kategori">Maksud/Tujuan</label>
             <select name="kategori" id="kategori" class="form-control" required>
                 <option value="">-- Pilih Maksud/Tujuan --</option>
@@ -69,29 +55,36 @@
 
         <div class="form-group">
             <label for="keperluan">Keterangan</label>
-            <textarea name="keperluan" id="keperluan" class="form-control" placeholder="(Opsional) Jelaskan Maksud/Tujuan Anda Mengirim Surat Ini"></textarea>
+            <textarea type="text" name="keperluan" id="keperluan" class="form-control" placeholder="(Opsional) Jelaskan Maksud/Tujuan Anda Mengirim Surat Ini"></textarea>
         </div>
 
-        <button type="submit" class="btn btn-primary">Kirim</button>
-        <button type="button" id="previewBtn" class="btn btn-secondary">Preview</button>
+        <button id="btnAjukanSurat" type="submit" class="btn btn-primary">Ajukan Permintaan</button>
 
-        @if(session('preview_surat'))
-            <a href="{{ route('cetakSurat') }}" class="btn btn-primary">Cetak PDF</a>
-        @endif
     </form>
 
 <script>
-document.getElementById('previewBtn').addEventListener('click', function() {
-    const form = document.getElementById('formSurat');
-    const originalAction = form.action;
-    const originalTarget = form.target;
+document.getElementById('gantiData')?.addEventListener('change', function() {
+    let data = this.value;
+    if(!data) return;
 
-    form.action = "{{ route('warga.ajukanSurat.preview') }}";
-    form.target = "_blank"; // buka tab baru untuk preview
-    form.submit();
+    let b = JSON.parse(data);
 
-    form.action = originalAction;
-    form.target = originalTarget;
+    // Isi hidden input
+    document.getElementById('pengajuData').value = this.value;
+
+    // Ubah tampilan biodata
+    document.getElementById('b_nik').textContent = b.nik ?? '-';
+    document.getElementById('b_nama').textContent = b.nama ?? '-';
+    document.getElementById('b_ttl').textContent = (b.tempatLahir ?? '-') + ', ' + (b.tanggalLahir ?? '-');
+    document.getElementById('b_jk').textContent = b.jenisKelamin ?? '-';
+    document.getElementById('b_alamat').textContent = b.alamat ?? '-';
+    document.getElementById('b_rtrw').textContent = (b.rt ?? '-') + '/' + (b.rw ?? '-');
+    document.getElementById('b_kecamatan').textContent = b.kecamatan ?? '-';
+    document.getElementById('b_agama').textContent = b.agama ?? '-';
+    document.getElementById('b_status').textContent = b.statusPerkawinan ?? '-';
+    document.getElementById('b_kerja').textContent = b.pekerjaan ?? '-';
+    document.getElementById('b_negara').textContent = b.kewarganegaraan ?? '-';
 });
 </script>
+
 @endsection
